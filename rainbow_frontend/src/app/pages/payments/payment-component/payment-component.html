@@ -1,0 +1,30 @@
+ <!-- <div class="container py-5 text-center">
+      <h4>Processing payment...</h4>
+      <p *ngIf="paymentReference">Reference: {{ paymentReference }}</p>
+      <p *ngIf="statusMessage" class="mt-3">{{ statusMessage }}</p>
+  </div> -->
+
+  <div class="payment-overlay">
+  <div class="card">
+    <div class="spinner-wrap">
+      <div class="spinner-track"></div>
+      <div class="spinner-ring"></div>
+      <div class="spinner-dot"></div>
+    </div>
+
+    <div class="label">Processing Payment</div>
+    <div class="sublabel">Secure transaction in progress</div>
+
+    <div class="divider"></div>
+
+    <div class="ref-row" *ngIf="paymentReference">
+      <span class="ref-key">Reference</span>
+      <span class="ref-val">{{ paymentReference }}</span>
+    </div>
+
+    <div class="status" *ngIf="statusMessage">
+      <span class="dots">{{ statusMessage }}</span>
+      <br/>Please do not close this window
+    </div>
+  </div>
+</div>

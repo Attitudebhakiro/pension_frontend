@@ -1,0 +1,197 @@
+<div class="container-fluid d-flex justify-content-start align-items-center gap-2 mb-3 flex-wrap">
+  <input
+    #csvFileInput
+    type="file"
+    accept=".csv"
+    class="d-none"
+    (change)="onCsvSelected($event)"
+  />
+
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary px-3 py-1 rounded-pill shadow-sm"
+    (click)="triggerCsvInput(csvFileInput)"
+  >
+    Choose CSV
+  </button>
+
+  <button
+    type="button"
+    class="btn btn-sm btn-success px-3 py-1 rounded-pill shadow-sm"
+    (click)="uploadCsvEmployees()"
+    [disabled]="!csvEmployees.length || csvValidationErrors.length > 0"
+  >
+    Upload CSV
+  </button>
+
+  <small class="text-muted" *ngIf="csvFileName">
+    {{ csvFileName }} ({{ csvEmployees.length }} valid record(s))
+  </small>
+
+  <small class="text-danger" *ngIf="csvValidationErrors.length">
+    {{ csvValidationErrors.length }} validation error(s)
+  </small>
+</div>
+
+<div class="card mb-3" *ngIf="csvValidationErrors.length">
+  <div class="card-body">
+    <h6 class="mb-3 text-danger">CSV Validation Errors</h6>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-striped mb-0">
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>Email</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of csvValidationErrors">
+            <td>{{ item.row }}</td>
+            <td>{{ item.employeeEmail || '-' }}</td>
+            <td>{{ item.message }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-3" *ngIf="csvUploadResponse">
+  <div class="card-body">
+    <h6 class="mb-2">Employment Upload Feedback</h6>
+    <div class="mb-3 text-muted">{{ csvUploadResponse.message }}</div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-6">
+        <div class="alert alert-success py-2 mb-2">
+          Success: {{ csvUploadResponse.successCount }}
+        </div>
+
+        <div class="table-responsive" *ngIf="csvUploadResponse.successDetails.length">
+          <table class="table table-sm table-striped mb-0">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of csvUploadResponse.successDetails">
+                <td>{{ item.email }}</td>
+                <td>{{ item.message }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="alert alert-warning py-2 mb-2">
+          Failed: {{ csvUploadResponse.failureCount }}
+        </div>
+
+        <div class="table-responsive" *ngIf="csvUploadResponse.errorDetails.length">
+          <table class="table table-sm table-striped mb-0">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of csvUploadResponse.errorDetails">
+                <td>{{ item.email }}</td>
+                <td>{{ item.message }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Employment table card -->
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <h6 class="mb-0">Organization Employment</h6>
+        <small class="text-muted">Page {{ page + 1 }} of {{ Math.max(1, Math.ceil(total / size)) }}</small>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          [(ngModel)]="searchTerm"
+          name="searchTerm"
+          placeholder="Search by employee name, email, or company"
+          (input)="applySearch()"
+          style="width: 280px;"
+        />
+
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm px-3"
+          (click)="clearSearch()"
+          [disabled]="!searchTerm"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th scope="col">Employee Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Company</th>
+            <th scope="col">Occupation</th>
+            <th scope="col">Start Date</th>
+            <th scope="col">End Date</th>
+            <th scope="col">Currency</th>
+            <th scope="col">Salary</th>
+            <th scope="col">Employment Type</th>
+            <th scope="col">Current</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="pagedEmployments.length === 0">
+            <td colspan="10" class="text-center text-muted">No employment records found</td>
+          </tr>
+
+          <tr *ngFor="let e of pagedEmployments">
+            <td>{{ e.employeeName }}</td>
+            <td>{{ e.employeeEmail }}</td>
+            <td>{{ e.companyName }}</td>
+            <td>{{ e.occupation }}</td>
+            <td>{{ e.startDate || '-' }}</td>
+            <td>{{ e.endDate || '-' }}</td>
+            <td>{{ e.currency || '-' }}</td>
+            <td>{{ e.salary ?? '-' }}</td>
+            <td>{{ e.employmentType || '-' }}</td>
+            <td>
+              <span class="badge" [ngClass]="e.current ? 'text-bg-success' : 'text-bg-secondary'">
+                {{ e.current ? 'Yes' : 'No' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- pagination footer -->
+  <div class="card-footer d-flex justify-content-between align-items-center">
+    <div class="text-muted small">Showing {{ pagedEmployments.length }} of {{ total }} employment records</div>
+    <div>
+      <button class="btn btn-sm btn-outline-primary me-2" (click)="prevPage()" [disabled]="page === 0">Previous</button>
+      <button class="btn btn-sm btn-primary" (click)="nextPage()" [disabled]="(page + 1) * size >= total">Next</button>
+    </div>
+  </div>
+</div>

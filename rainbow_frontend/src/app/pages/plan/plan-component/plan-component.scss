@@ -1,0 +1,131 @@
+// ─── Tokens ─────────────────────────────────────────────────────────────────
+:host {
+  --bg:           #f4f2ee;
+  --surface:      #ffffff;
+  --surface-dim:  #f7f5f1;
+  --border:       #e2ddd6;
+
+  --ink:          #1a1c22;
+  --ink-muted:    #7a7770;
+
+  --radius:       4px;
+  --radius-lg:    8px;
+
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:    0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+
+  display: block;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--ink);
+}
+
+// ─── Home Pane ───────────────────────────────────────────────────────────────
+.home-pane {
+  padding: 24px 28px 40px;
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+
+    .card-body {
+      padding: 20px 24px 16px;
+    }
+
+    h6 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .text-muted {
+      font-size: 12px;
+      color: var(--ink-muted) !important;
+    }
+
+    // ── Loading & Error states ──
+    .text-center.py-4 {
+      font-size: 13px;
+      color: var(--ink-muted);
+      padding: 32px 0 !important;
+    }
+
+    .text-danger {
+      font-size: 13px;
+      padding: 8px 0;
+    }
+
+    // ── Table ──
+    .table {
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 0;
+
+      &-responsive {
+        border-radius: var(--radius) var(--radius) 0 0;
+        overflow: hidden;
+      }
+
+      thead.table-primary th {
+        background-color: var(--bs-primary, #0d6efd);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border: none;
+        padding: 12px 14px;
+        white-space: nowrap;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.10s ease;
+
+        &:last-child { border-bottom: none; }
+        &:hover { background: #eef2ff; }
+
+        td {
+          padding: 11px 14px;
+          vertical-align: middle;
+          border: none;
+          color: var(--ink);
+        }
+
+        &:nth-child(even)       { background: var(--surface-dim); }
+        &:nth-child(even):hover { background: #eef2ff; }
+      }
+    }
+
+    // Empty state
+    .text-center.text-muted {
+      padding: 32px 0 !important;
+      font-size: 13px;
+      color: var(--ink-muted) !important;
+    }
+
+    // ── Card Footer ──
+    .card-footer {
+      background: var(--surface-dim);
+      border-top: 1px solid var(--border);
+      padding: 12px 24px;
+
+      .text-muted {
+        font-size: 12px;
+        color: var(--ink-muted) !important;
+      }
+
+      .btn-sm {
+        font-size: 12px;
+        padding: 6px 16px;
+        border-radius: var(--radius);
+        transition: all 0.15s ease;
+
+        &:hover:not(:disabled) { transform: translateY(-1px); }
+        &:disabled { opacity: 0.4; }
+      }
+    }
+  }
+}  

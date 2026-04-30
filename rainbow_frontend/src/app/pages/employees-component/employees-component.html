@@ -1,0 +1,361 @@
+
+
+<div class="container-fluid d-flex justify-content-start align-items-center gap-2 mb-3 flex-wrap">
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-primary px-3 py-1 shadow-sm"
+    (click)="addSinglePlan()"
+  >
+    Add Plan
+  </button>
+
+  <button
+    type="button"
+    class="btn btn-sm btn-primary px-3 py-1  shadow-sm"
+    (click)="openModal()"
+  >
+    Add Employee
+  </button>
+
+  
+  <input
+    #csvFileInput
+    type="file"
+    accept=".csv"
+    class="d-none"
+    (change)="onCsvSelected($event)"
+  />
+
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-secondary px-3 py-1 rounded-pill shadow-sm"
+    (click)="triggerCsvInput(csvFileInput)"
+  >
+    Choose CSV
+  </button>
+
+  <button
+    type="button"
+    class="btn btn-sm btn-success px-3 py-1 rounded-pill shadow-sm"
+    (click)="uploadCsvEmployees()"
+    [disabled]="!csvEmployees.length"
+  >
+    Upload CSV
+  </button>
+
+  <small class="text-muted" *ngIf="csvFileName">
+    {{ csvFileName }} ({{ csvEmployees.length }} record(s))
+  </small>
+</div>
+
+<!-- Modal (floating, vertical form fields) -->
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal-card card">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Add Employee</h5>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <!-- vertical layout: each field full width, stacked -->
+        <div class="mb-3">
+          <label class="form-label">Name *</label>
+          <input type="text" class="form-control" formControlName="name" />
+          <div class="text-danger small mt-1" *ngIf="control('name')?.touched && control('name')?.invalid">
+            <div *ngIf="control('name')?.errors?.['required']">Name is required.</div>
+            <div *ngIf="control('name')?.errors?.['minlength']">Must be at least 5 characters.</div>
+            <div *ngIf="control('name')?.errors?.['maxlength']">Must be at most 30 characters.</div>
+            <div *ngIf="control('name')?.errors?.['pattern']">Only letters, underscores and spaces allowed.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Phone Number *</label>
+          <div class="input-group">
+            <select class="form-select" formControlName="countryCode" style="max-width:130px">
+              <option value="">Code</option>
+              <option *ngFor="let c of countryCodes" [value]="c.code">{{ c.flag }} {{ c.code }}</option>
+            </select>
+            <input type="text"
+                   class="form-control"
+                   formControlName="phoneNumber"
+                   placeholder="771234567"
+                   (input)="formatPhone($event)" />
+          </div>
+          <div class="text-danger small mt-1" *ngIf="submitted && (control('countryCode')?.errors || control('phoneNumber')?.errors)">
+            <div *ngIf="control('countryCode')?.errors">Country code is required.</div>
+            <div *ngIf="control('phoneNumber')?.errors?.['required']">Phone number is required.</div>
+            <div *ngIf="control('phoneNumber')?.errors?.['pattern']">Enter exactly 9 digits.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email *</label>
+          <input type="email" class="form-control" formControlName="email" />
+          <div class="text-danger small mt-1" *ngIf="submitted && control('email')?.invalid">
+            <div *ngIf="control('email')?.errors?.['required']">Email is required.</div>
+            <div *ngIf="control('email')?.errors?.['email']">Invalid email format.</div>
+            <div *ngIf="control('email')?.errors?.['minlength']">Must be at least 4 characters.</div>
+            <div *ngIf="control('email')?.errors?.['maxlength']">Must be at most 30 characters.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Role *</label>
+          <select class="form-select" formControlName="role">
+            <option value="">Select role</option>
+            <option value="USER">EMPLOYEE</option>
+            <option value="ORG_ADMIN">ORGANIZATION ADMIN</option>
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && control('role')?.invalid">Role is required.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">ID Number *</label>
+          <input type="text" class="form-control" formControlName="idNumber" />
+          <div class="text-danger small mt-1" *ngIf="submitted && control('idNumber')?.invalid">
+            <div *ngIf="control('idNumber')?.errors?.['required']">ID Number is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Date of Birth *</label>
+          <input type="date" class="form-control" formControlName="dob" />
+          <div class="text-danger small mt-1" *ngIf="submitted && control('dob')?.invalid">
+            <div *ngIf="control('dob')?.errors?.['required']">Date of birth is required.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Gender *</label>
+          <select class="form-select" formControlName="gender">
+            <option value="">Select</option>
+            <option value="MALE">Male</option>
+            <option value="FEMALE">Female</option>
+       
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && control('gender')?.invalid">
+            <div *ngIf="control('gender')?.errors?.['required']">Gender is required.</div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+          <button type="button" class="btn btn-secondary me-2" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Plan modal: lists employees and two selects. Selecting a name populates planMemberEmail -->
+<div class="modal-backdrop" *ngIf="showPlanModal">
+  <div class="modal-card card">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Add Plan</h5>
+
+      <div class="row">
+        <!-- selectable employee list -->
+        <div class="col-12 col-md-5">
+          <div class="mb-2 fw-semibold">Select employee (click name)</div>
+          <div class="list-group" style="overflow:auto; max-height: 320px;">
+            <button
+              type="button"
+              class="list-group-item list-group-item-action"
+              *ngFor="let e of allEmployzForStats"
+              (click)="selectEmployeeForPlan(e)"
+            >
+              <div class="d-flex w-100 justify-content-between">
+                <div class="fw-semibold">{{ e.name }}</div>
+                <small class="text-muted">{{ e.role }}</small>
+              </div>
+              <div class="small text-muted">{{ e.email || e.msisdn }}</div>
+            </button>
+
+            <div *ngIf="allEmployzForStats.length === 0" class="list-group-item text-muted">
+              No employees
+            </div>
+          </div>
+        </div>
+
+        <!-- plan form: show selected email + two selects -->
+        <div class="col-12 col-md-7">
+          <form (ngSubmit)="submitPlanFromModal()">
+            <div class="mb-2">
+              <label class="form-label small">Member Email (selected)</label>
+              <input
+                type="email"
+                class="form-control"
+                [(ngModel)]="planMemberEmail"
+                name="planMemberEmail"
+                readonly
+              />
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small">Partner Name (selected)</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="planPartnerName"
+                name="planPartnerName"
+                readonly
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small">Pension Type</label>
+              <select
+                class="form-select"
+                [(ngModel)]="planPensionType"
+                name="planPensionType"
+                required
+              >
+                <option [ngValue]="null">Select pension type</option>
+                <option *ngFor="let p of pensionTypes" [ngValue]="p">{{ p }}</option>
+              </select>
+            </div>
+
+            <div class="d-flex justify-content-end">
+              <button
+                type="button"
+                class="btn btn-secondary me-2"
+                (click)="closePlanModal()"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="!planMemberEmail || !planPensionType"
+              >
+                Add Plan
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Home panel + table (place directly under the Add Employee button) -->
+<div class="home-pane container-fluid mt-2">
+
+  <!-- Statistics row -->
+  <div class="row mb-3">
+    <div class="col-12 col-md-12">
+      <div class="row g-3">
+        <div class="col-6 col-sm-4 col-lg-3">
+          <div class="card stat-card p-2">
+            <div class="card-body p-2">
+              <div class="small text-muted">Total Employees</div>
+              <div class="h4 text-primary mb-0">{{ total }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-sm-4 col-lg-3">
+          <div class="card stat-card p-2">
+            <div class="card-body p-2">
+              <div class="small text-muted">Male (page)</div>
+              <div class="h4 text-primary mb-0">{{ maleCount }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-sm-4 col-lg-3">
+          <div class="card stat-card p-2">
+            <div class="card-body p-2">
+              <div class="small text-muted">Female (page)</div>
+              <div class="h4 text-primary mb-0">{{ femaleCount }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-sm-4 col-lg-3">
+          <div class="card stat-card p-2">
+            <div class="card-body p-2">
+              <div class="small text-muted">Roles (page)</div>
+              <div class="h4 text-primary mb-0">{{ (rolesCount | keyvalue).length }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+ <!-- Employees table card -->
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <h6 class="mb-0">Organization Employees</h6>
+        <small class="text-muted">Page {{ page + 1 }} of {{ Math.max(1, Math.ceil(total / size)) }}</small>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          [(ngModel)]="searchTerm"
+          name="searchTerm"
+          placeholder="Search by name or ID Number"
+          (input)="applySearch()"
+          style="width: 260px;"
+        />
+
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm px-3"
+          (click)="clearSearch()"
+          [disabled]="!searchTerm"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Country</th>
+            <th scope="col">ID Number</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Gender</th>
+            <th scope="col">Partner Reference</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="pagedEmployz.length === 0">
+            <td colspan="8" class="text-center text-muted">No employees found</td>
+          </tr>
+
+          <tr *ngFor="let e of pagedEmployz">
+            <td>{{ e.name }}</td>
+            <td>{{ e.msisdn | phoneFormat }}</td>
+            <td>{{ e.country || '-' }}</td>
+            <td>{{ e.idNumber }}</td>
+            <td>{{ e.email }}</td>
+            <td>{{ e.role }}</td>
+            <td>{{ e.gender }}</td>
+            <td>{{ e.partnerReference }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- pagination footer -->
+  <div class="card-footer d-flex justify-content-between align-items-center">
+    <div class="text-muted small">Showing {{ pagedEmployz.length }} of {{ total }} employees</div>
+    <div>
+      <button class="btn btn-sm btn-outline-primary me-2" (click)="prevPage()" [disabled]="page === 0">Previous</button>
+      <button class="btn btn-sm btn-primary" (click)="nextPage()" [disabled]="(page + 1) * size >= total">Next</button>
+    </div>
+  </div>
+</div>

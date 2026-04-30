@@ -1,0 +1,70 @@
+<div class="home-pane container-fluid mt-2">
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+       <div>
+         <h6 class="mb-0">Organization Plans</h6>
+        <small class="text-muted">Page {{ page + 1 }} of {{ Math.max(1, Math.ceil(total / size)) }}</small>
+       </div>
+          <div class="d-flex align-items-center gap-2 ms-auto">
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          [(ngModel)]="searchTerm"
+          name="searchTerm"
+          placeholder="Search by partner name"
+          (input)="applySearch()"
+          style="width: 260px;"
+        />
+
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm px-3"
+          (click)="clearSearch()"
+          [disabled]="!searchTerm"
+        >
+          Clear
+        </button>
+      </div>
+      </div>
+
+      <div *ngIf="loading" class="text-center py-4">Loading plans...</div>
+      <div *ngIf="error" class="text-danger">{{ error }}</div>
+
+      <div class="table-responsive" *ngIf="!loading && !error">
+        <table class="table table-striped align-middle mb-0">
+          <thead class="table-primary">
+            <tr>
+              <th>Member Email</th>
+              <th>Partner Name</th>
+              <th>Pension Type</th>
+              <th>Organization</th>
+              <th>Organization ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="pagedPlans.length === 0">
+              <td colspan="6" class="text-center text-muted">No plans found</td>
+            </tr>
+
+            <tr *ngFor="let p of pagedPlans">
+              <td>{{ p.memberEmail || '-' }}</td>
+              <td>{{ p.partnerName || '-' }}</td>
+              <td>{{ p.pensionType || '-' }}</td>
+              <td>{{ p.organizationName || '-' }}</td>
+              <td>{{ p.organizationReference || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div class="text-muted small">Showing {{ pagedPlans.length }} of {{ total }} plans</div>
+      <div>
+        <button class="btn btn-sm btn-outline-primary me-2" (click)="prevPage()" [disabled]="page === 0">Previous</button>
+        <button class="btn btn-sm btn-primary" (click)="nextPage()" [disabled]="(page + 1) * size >= total">Next</button>
+      </div>
+    </div>
+  </div>
+</div>

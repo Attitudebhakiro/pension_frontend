@@ -1,0 +1,119 @@
+
+<form [formGroup]="loginForm" (ngSubmit)="login()" class="auth-main">
+  <div class="auth-wrapper v3">
+    <div class="auth-form">
+      <!-- <div class="auth-header">
+        <a href="javascript:"><img src="assets/images/logo-dark.svg" alt="logo" /></a>
+      </div> -->
+
+      <div class="card my-5">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-end mb-4">
+            <h3 class="mb-0"><b>Login</b></h3>
+            <a [routerLink]="['/register']" class="link-primary">Don't have an account?</a>
+          </div>
+
+          <!-- FORM ERROR -->
+          <div *ngIf="failed" class="alert alert-danger py-2 mb-3">
+            <i class="ti ti-alert-circle me-1"></i>
+            {{ formError }}
+          </div>
+
+          <!-- EMAIL -->
+          <div class="form-group mb-3">
+            <label class="form-label" for="username">Email Address</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              placeholder="Email Address"
+              formControlName="username"
+            />
+
+            <div class="mt-1">
+              <span class="badge bg-light-danger me-1" *ngIf="submitted && f.username.errors?.required">
+                Email is required
+              </span>
+
+              <span class="badge bg-light-danger" *ngIf="submitted && f.username.errors?.email">
+                Invalid email format
+              </span>
+            </div>
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="form-group mb-3">
+            <label class="form-label" for="password">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              placeholder="Password"
+              formControlName="password"
+            />
+
+            <div class="mt-1">
+              <span class="badge bg-light-danger me-1" *ngIf="submitted && f.password.errors?.required">
+                Password is required
+              </span>
+
+              <span class="badge bg-light-danger" *ngIf="submitted && f.password.errors?.minlength">
+                Minimum 8 characters required
+              </span>
+            </div>
+          </div>
+
+          <div class="d-flex mt-1 justify-content-between">
+            <!-- <div class="form-check">
+              <input class="form-check-input input-primary" type="checkbox" formControlName="remember" />
+              <label class="form-check-label text-muted">Keep me sign in</label>
+            </div> -->
+            <h5 class="text-secondary f-w-400"><a href="javascript:">Forgot Password?</a></h5>
+          </div>
+
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary" >
+              Login
+            </button>
+          </div>
+
+          <div class="saprator mt-3">
+            <span>Login with</span>
+          </div>
+
+          <div class="row">
+            @for (item of SignInOptions; track item) {
+              <div class="col-4">
+                <div class="d-grid">
+                  <button type="button" class="btn mt-2 btn-light-primary bg-light text-muted">
+                    <img src="{{ item.image }}" alt="google img" />
+                    <span class="d-none d-sm-inline-block">{{ item.name }}</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-footer row">
+        <div class="col my-1">
+          <p class="m-0">
+            Copyright ©
+            <a href="#" target="_blank">Rainbow Insurance Brockers</a>
+          </p>
+        </div>
+        <div class="col-auto my-1">
+          <ul class="list-inline footer-link mb-0">
+            <li class="list-inline-item"><a href="#" target="_blank">Home</a></li>
+            <li class="list-inline-item"><a href="#" target="_blank">Need Help?</a></li>
+            <li class="list-inline-item"><a href="#" target="_blank">Contact us</a></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</form>
+
+

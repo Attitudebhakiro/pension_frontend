@@ -1,0 +1,255 @@
+
+<div class="auth-main">
+  <div class="auth-wrapper v3">
+    <div class="auth-form">
+      <!-- <div class="auth-header">
+        <a href="javascript:">
+          <img src="assets/images/logo-white.svg" alt="logo img" />
+        </a>
+      </div> -->
+
+      <div class="card my-5">
+          <div class="card-body">
+
+            <form [formGroup]="signupForm" (ngSubmit)="submit()">
+
+              <div class="d-flex justify-content-between align-items-end mb-4">
+                <h3 class="mb-0"><b>Sign up</b></h3>
+                <a [routerLink]="['/login']" class="link-primary">Already have an account?</a>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group mb-3">
+                    <label class="form-label">First Name*</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="firstName"
+                      placeholder="First Name"
+                    />
+                    <div class="text-danger" *ngIf="submitted && f.firstName.errors">
+                      First name is required.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group mb-3">
+                    <label class="form-label">Last Name*</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="lastName"
+                      placeholder="Last Name"
+                      minlength="2"
+                      maxlength="30"
+                    />
+                    <div class="text-danger" *ngIf="submitted && f.lastName.errors">
+                      Last name is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div  class="form-group mb-3">
+                <label class="form-label">ID Number</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="idNumber"
+                  placeholder="eg 4567897H45"
+                />
+
+                <div class="text-danger" *ngIf="submitted && f.idNumber.errors">
+                  <div *ngIf="f.idNumber.errors['required']">ID Number is required.</div>
+                  <div *ngIf="f.idNumber.errors['pattern']">Invalid ID Number.</div>
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label class="form-label">Phone Number</label>
+                <div class="input-group">
+                  <select
+                    class="form-control"
+                    formControlName="countryCode"
+                    style="max-width:130px"
+                  >
+                    <option value="">Code</option>
+                    <option *ngFor="let c of countryCodes" [value]="c.code">
+                      {{ c.flag }} {{ c.code }}
+                    </option>
+                  </select>
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    formControlName="phoneNumber"
+                    placeholder="771234567"
+                    (input)="formatPhone($event)"
+                  />
+                </div>
+
+                <div class="text-danger" *ngIf="submitted && (f.countryCode.errors || f.phoneNumber.errors)">
+                  <div *ngIf="f.countryCode.errors">Country code is required.</div>
+                  <div *ngIf="f.phoneNumber.errors?.['required']">Phone number is required.</div>
+                  <div *ngIf="f.phoneNumber.errors?.['pattern']">Enter exactly 9 digits.</div>
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label class="form-label">Account Type</label>
+                <select class="form-control" formControlName="role">
+                  <option value="">Select Account</option>
+                  <option value="USER">INDIVIDUAL</option>
+                  <option value="ORG_ADMIN">ORGANIZATION</option>
+                </select>
+
+                <div class="text-danger" *ngIf="submitted && f.role.errors">
+                  Account type is required.
+                </div>
+              </div>
+
+              <div *ngIf="f.role.value === 'ORG_ADMIN'" class="form-group mb-3">
+                <label class="form-label">Organization Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="organizationName"
+                  placeholder="Organization Name"
+                />
+
+                <div class="text-danger" *ngIf="submitted && f.organizationName.errors">
+                  <div *ngIf="f.organizationName.errors['required']">Organization name is required.</div>
+                  <div *ngIf="f.organizationName.errors['pattern']">Invalid organization name.</div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group mb-3">
+                    <label class="form-label">Date of Birth*</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      formControlName="dob"
+                    />
+
+                    <div class="text-danger" *ngIf="submitted && f.dob.errors">
+                      <div *ngIf="f.dob.errors['required']">Date of birth is required.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group mb-3">
+                    <label class="form-label">Gender*</label>
+                    <select class="form-control" formControlName="gender">
+                      <option value="">Select Gender</option>
+                      <option [value]="'MALE'">Male</option>
+                      <option [value]="'FEMALE'">Female</option>
+                    </select>
+
+                    <div class="text-danger" *ngIf="submitted && f.gender.errors">
+                      <div *ngIf="f.gender.errors['required']">Gender is required.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label class="form-label">Email Address*</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  formControlName="emailAddress"
+                  placeholder="Email Address"
+                />
+
+                <div class="text-danger" *ngIf="submitted && f.emailAddress.errors">
+                  <div *ngIf="f.emailAddress.errors['required']">Email is required.</div>
+                  <div *ngIf="f.emailAddress.errors['email']">Invalid email</div>
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label class="form-label">Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  formControlName="password"
+                  placeholder="Password"
+                />
+
+                <div class="text-danger" *ngIf="submitted && f.password.errors">
+                  <div *ngIf="f.password.errors['required']">Password is required.</div>
+                  <div *ngIf="f.password.errors['minlength']">Minimum 8 characters.</div>
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label class="form-label">Confirm Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  formControlName="confirmPassword"
+                  placeholder="Confirm Password"
+                />
+
+                <div
+                  class="text-danger"
+                  *ngIf="submitted && (f.confirmPassword.errors || signupForm.errors?.['notMatching'])"
+                >
+                  <div *ngIf="f.confirmPassword.errors">Confirmation required.</div>
+                  <div *ngIf="signupForm.errors?.['notMatching']">Passwords do not match.</div>
+                </div>
+              </div>
+
+              <p class="mt-4 text-sm text-muted">
+                By Signing up, you agree to our
+                <a href="javascript:" class="text-primary">Terms of Service</a>
+                and
+                <a href="javascript:" class="text-primary">Privacy Policy</a>
+              </p>
+
+              <div class="d-grid mt-3">
+                <button type="submit" class="btn btn-primary">
+                  Create Account
+                </button>
+              </div>
+
+              <div *ngIf="success" class="alert alert-success py-2 m-3">
+                <i class="ti ti-check me-1"></i>
+                {{ successMessage }}
+              </div>
+
+              <div *ngIf="failed" class="alert alert-danger py-2 m-3">
+                <i class="ti ti-alert-circle me-1"></i>
+                {{ formError }}
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+
+       <div class="auth-footer row">
+        <div class="col my-1">
+          <p class="m-0">
+            Copyright ©
+            <a href="#" target="_blank">Rainbow Insurance Brockers</a>
+          </p>
+        </div>
+        <div class="col-auto my-1">
+          <ul class="list-inline footer-link mb-0">
+            <li class="list-inline-item"><a href="#" target="_blank">Home</a></li>
+            <li class="list-inline-item"><a href="#" target="_blank">Need Help?</a></li>
+            <li class="list-inline-item"><a href="#" target="_blank">Contact us</a></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
